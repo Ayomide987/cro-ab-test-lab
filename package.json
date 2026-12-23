@@ -1,0 +1,11 @@
+{
+  "name": "cro-ab-test-lab",
+  "version": "1.0.0",
+  "description": "CRO A/B testing toolkit lab: hypothesis builder, sample-size calculator, consistent-hashing randomisation, SRM check, frequentist + Bayesian analysis, peeking simulation. Synthetic data only.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run-tests.js"
+  },
+  "engines": { "node": ">=18" }
+}

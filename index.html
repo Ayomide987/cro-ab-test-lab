@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRO A/B Test Lab — Ayomide Titus Alonge</title>
+<meta name="description" content="Experimentation toolkit lab: hypothesis builder, sample-size calculator, consistent-hashing randomisation, SRM check, frequentist + Bayesian analysis, peeking simulation. All data synthetic.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <p class="eyebrow">Portfolio lab · Digital marketing / CRO</p>
+  <h1>CRO A/B Test Lab</h1>
+  <p class="lede">An experimentation toolkit that treats statistics as a decision
+  discipline: pre-registered hypotheses, powered sample sizes, SRM checks,
+  frequentist <em>and</em> Bayesian readouts, guardrails — and a simulation that
+  shows why peeking at p-values manufactures false winners.</p>
+  <p class="banner" role="note"><strong>Synthetic data.</strong> Every experiment,
+  visitor count and conversion in this lab is invented to demonstrate method.
+  No real test ran and no real result is claimed.</p>
+</header>
+
+<main id="main">
+  <section aria-labelledby="hyp-h">
+    <h2 id="hyp-h">1 · Hypothesis builder</h2>
+    <p>A test without a mechanism is a coin flip with extra steps. Fill the parts;
+    the statement forces a change, an audience, a metric, a reason, and a guardrail.</p>
+    <form id="hyp-form">
+      <label>Change <input name="change" value="add payment-security trust badges beside the pay button"></label>
+      <label>Audience <input name="audience" value="first-time buyers"></label>
+      <label>Primary metric <input name="metric" value="checkout completion rate"></label>
+      <label>Direction
+        <select name="direction"><option>increase</option><option>decrease</option></select>
+      </label>
+      <label>Mechanism (because…) <input name="mechanism" value="payment anxiety is the top drop-off reason in exit surveys"></label>
+      <label>Guardrail <input name="guardrail" value="average order value"></label>
+      <button type="submit">Build hypothesis</button>
+    </form>
+    <p id="hyp-out" class="output" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="size-h">
+    <h2 id="size-h">2 · Sample-size &amp; power calculator</h2>
+    <p>Two-proportion normal approximation, two-sided α. Formula:
+    <code>n = [z<sub>1−α/2</sub>√(2p̄(1−p̄)) + z<sub>power</sub>√(p₁(1−p₁)+p₂(1−p₂))]² / (p₂−p₁)²</code>
+    per arm, where p₂ = p₁ × (1 + relative MDE).</p>
+    <form id="size-form">
+      <label>Baseline rate (%) <input name="baseline" type="number" step="0.1" min="0.1" max="90" value="5"></label>
+      <label>Minimum detectable effect, relative (%) <input name="mde" type="number" step="1" min="1" max="200" value="20"></label>
+      <label>α <input name="alpha" type="number" step="0.01" min="0.001" max="0.2" value="0.05"></label>
+      <label>Power <input name="power" type="number" step="0.05" min="0.5" max="0.99" value="0.8"></label>
+      <label>Daily visitors (both arms) <input name="daily" type="number" step="10" min="1" value="1000"></label>
+      <button type="submit">Calculate</button>
+    </form>
+    <p id="size-out" class="output" aria-live="polite"></p>
+    <p class="note">Rule of thumb the calculator makes concrete: halving the MDE
+    roughly quadruples the sample. If the runtime comes out in months, the test
+    idea — not the maths — needs to change: bigger change, higher-traffic page,
+    or a metric closer to the change.</p>
+  </section>
+
+  <section aria-labelledby="assign-h">
+    <h2 id="assign-h">3 · Randomisation by consistent hashing</h2>
+    <p>Each unit is bucketed by <code>hash(experimentId + unitId)</code> into [0, 1).
+    Same unit, same experiment → same variant, every time, with no database lookup.
+    Changing the experiment id re-randomises, so tests do not correlate.</p>
+    <form id="assign-form">
+      <label>Experiment id <input name="experiment" value="checkout-trust-badges"></label>
+      <label>Unit id <input name="unit" value="user-12345"></label>
+      <label>Share to B (%) <input name="share" type="number" min="1" max="99" value="50"></label>
+      <button type="submit">Assign</button>
+    </form>
+    <p id="assign-out" class="output" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="exp-h">
+    <h2 id="exp-h">4 · Analyse a (synthetic) experiment</h2>
+    <p>Three invented scenarios: a true winner, a null result, and an SRM-broken
+    test where B “wins” and the correct decision is still <em>do not decide</em>.</p>
+    <div id="exp-tabs" role="tablist" aria-label="Synthetic experiments"></div>
+    <div id="exp-panel"></div>
+    <h3>Decision report (Markdown)</h3>
+    <pre id="report-out" tabindex="0"></pre>
+    <button id="copy-report" type="button">Copy report</button>
+    <span id="copy-status" aria-live="polite"></span>
+  </section>
+
+  <section aria-labelledby="peek-h">
+    <h2 id="peek-h">5 · The peeking problem, simulated</h2>
+    <p>Both arms are identical (true null). If you check p &lt; 0.05 after every
+    batch and stop at the first “significance”, how often do you ship a phantom?</p>
+    <form id="peek-form">
+      <label>Simulated experiments <input name="trials" type="number" min="100" max="5000" step="100" value="1000"></label>
+      <label>Checks per experiment <input name="checks" type="number" min="1" max="50" value="20"></label>
+      <button type="submit">Run simulation</button>
+    </form>
+    <p id="peek-out" class="output" aria-live="polite"></p>
+    <p class="note">Fixes: pre-commit to a sample size and judge once (fixed horizon),
+    or use sequential methods designed for continuous monitoring (alpha-spending,
+    always-valid p-values, Bayesian expected-loss rules with pre-set thresholds).
+    “We stopped when it hit significance” is not a method.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built by Ayomide Titus Alonge, Ibadan, Nigeria. Lab project — synthetic data
+  throughout; see README for method, limitations and production next steps.</p>
+</footer>
+
+<script src="src/stats.js"></script>
+<script src="src/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
